@@ -8,7 +8,7 @@ const LINKS=[
 
 // name, image, link, stack, description, code link (optional). leave the link empty for no link
 const WORK=[
-['InterviewEasy','intervieweasy','https://intervieweasy.in/','Next.js,React,Supabase,Razorpay','EdTech platform for tech interview prep: DSA sheets, roadmaps, core CS notes, company prep, 1:1 mentor bookings and daily streaks.'],
+['InterviewEasy','intervieweasy-dark','https://intervieweasy.in/','Next.js,React,Supabase,Razorpay','Interview prep platform with 12,900+ engineers: real questions from 200+ companies, DSA sheets, system design, daily plans and 1:1 mentor bookings.'],
 ['Kohra Kavach','kohra','https://kohra-kavach.onrender.com/','Next.js,TypeScript,AWS,MQTT,Node.js','Fog crash warnings for Indian highways. When one vehicle brakes hard, everyone behind it gets a voice alert in Hindi or English within milliseconds. Covers 8 expressways.','https://github.com/Akankshaa1268/kohra-kavach'],
 ['Prism','mrbingo','https://mrbingo-two.vercel.app/','React,JavaScript,Node.js,Firebase,Vite','An AI-powered behavioral intelligence web platform that analyzes cognitive game data to predict emotional triggers and generate actionable insights for parents of neurodivergent children.'],
 ['Traffic Management Model','parking','https://parking.codexarena.app/','Python,Dockerfile,HTML','AI that finds illegal-parking hotspots, scores their impact on traffic, predicts where they will be next and gives officers a mobile playbook.'],
@@ -16,7 +16,7 @@ const WORK=[
 ['NeuroLens','neuro','https://github.com/Akankshaa1268/neuro','React.js,Three.js,FastAPI,TensorFlow','Surgical decision platform that turns 2D MRI slices into 3D digital twins using a 3D U-Net segmentation pipeline.'],
 ['3d Portfolio','threed','https://akankshapal.vercel.app/','Three.js,React,Framer Motion,Vite','Smooth animations, dynamic sections and interactive 3D elements.'],
 ['Fire Fighting Robot','robot','','Arduino,IoT,Flame sensors,Servo','An autonomous ground vehicle that senses which direction a fire is in, drives itself towards it, and puts it out with a pump and a servo that sweeps the spray.'],
-['Tarzan','tarzan','https://github.com/Akankshaa1268/tarzan','Node.js,TypeScript,FastAPI,Firebase','Manage orders with ease. Google authentication and Redux state management.'],
+['Tarzan','tarzan','https://github.com/Akankshaa1268/tarzan','Node.js,TypeScript,FastAPI,Firebase','An F1 platform where fans break down races, simulate strategy and vote on pit wall decisions, using real telemetry.'],
 ['Petora','petora','https://github.com/Akankshaa1268/petora-frontend','React,JavaScript,Three.js,CSS','A web tool for animals and humans: detects animal emotions and diseases, and gives people 3D assessments with nearby doctor recommendations.'],
 ['Mirror','mirror','https://github.com/Akankshaa1268/Mirror-web-app','Next.js,TypeScript,Prisma,Chart.js','Scans files (PDF, CSV, DOCX) for threats, anomalies and risks, with explainable results and visual reports for non-technical users.']]
 
@@ -53,7 +53,7 @@ const NODES=[
 ['node.js',52,72,'mern apps at igdtuw, now 108 systems.'],
 ['three.js',94,62,'my 3d portfolio, neurolens and petora.'],
 ['tailwind',82,72,'stash, mirror and intervieweasy.'],
-['supabase',68,82,'row level security for 20k+ intervieweasy users.'],
+['supabase',68,82,'row level security for 12,900+ intervieweasy users.'],
 ['sql',42,90,'postgres, mostly through supabase.'],
 ['dbms',38,70,'cs core at igdtuw.'],
 ['firebase',56,98,'prism and tarzan.'],
