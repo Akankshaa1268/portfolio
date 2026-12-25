@@ -38,14 +38,14 @@ export default async function handler(req, res) {
     const headers = { authorization: `Bearer ${await token()}` }
     const [n, r] = await Promise.all([
       fetch('https://api.spotify.com/v1/me/player/currently-playing', { headers }),
-      fetch('https://api.spotify.com/v1/me/player/recently-played?limit=30', { headers }),
+      fetch('https://api.spotify.com/v1/me/player/recently-played?limit=50', { headers }),
     ])
     if (!r.ok) throw new Error(`spotify said ${r.status}`)
     const playing = n.status === 200 ? await n.json() : null // 204 means nothing is playing
     const items = (await r.json()).items || []
     const recent = items
       .map((i) => song(i.track, Date.parse(i.played_at)))
-      .filter((s, i, all) => i === 0 || s.url !== all[i - 1].url)
+      .filter((s, i, all) => all.findIndex((x) => x.url === s.url) === i)
       .slice(0, 15)
     const now = playing?.is_playing && playing.item?.type === 'track' ? { ...song(playing.item, Date.now()), progress: playing.progress_ms || 0 } : null
     res.setHeader('cache-control', 's-maxage=20, stale-while-revalidate=60')
