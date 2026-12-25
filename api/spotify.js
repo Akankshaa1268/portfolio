@@ -30,6 +30,7 @@ const song = (t, at) => ({
   cover: t.album?.images?.[1]?.url || t.album?.images?.[0]?.url || '',
   url: t.external_urls?.spotify || '',
   at,
+  length: t.duration_ms || 0,
 })
 
 export default async function handler(req, res) {
@@ -46,7 +47,7 @@ export default async function handler(req, res) {
       .map((i) => song(i.track, Date.parse(i.played_at)))
       .filter((s, i, all) => i === 0 || s.url !== all[i - 1].url)
       .slice(0, 15)
-    const now = playing?.is_playing && playing.item?.type === 'track' ? song(playing.item, Date.now()) : null
+    const now = playing?.is_playing && playing.item?.type === 'track' ? { ...song(playing.item, Date.now()), progress: playing.progress_ms || 0 } : null
     res.setHeader('cache-control', 's-maxage=20, stale-while-revalidate=60')
     res.status(200).json({ now, recent })
   } catch (e) {

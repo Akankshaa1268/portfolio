@@ -96,24 +96,26 @@ function drawHeat(){
 }
 
 /* radio */
-const ico=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`,PLAY=ico('M7 4v16l13-8z'),PREV=ico('M18 5v14l-10-7zM5 5h2v14H5z'),NEXT=ico('M6 5v14l10-7zM17 5h2v14h-2z')
+const mmss=ms=>`${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}`
+const ico=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`,PLAY=ico('M7 4v16l13-8z'),PREV=ico('M18 5v14l-10-7zM5 5h2v14H5z'),NEXT=ico('M6 5v14l10-7zM17 5h2v14h-2z'),MIX=ico('M17 3l4 4-4 4V8h-2.2l-2.6 3.3-1.3-1.6L13.8 6H17V3zM3 6h4.8l8 10H17v-3l4 4-4 4v-3h-2.2l-8-10H3V6zm0 10h3.8l1.9-2.4 1.3 1.6L7.8 18H3v-2z'),LAST=ico('M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z')
 const IST={timeZone:'Asia/Kolkata'},clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',...IST}).toLowerCase().split(/\s/),day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',...IST}).toLowerCase()
 const text=(el,s)=>el.textContent=s,link=u=>/^https:\/\/open\.spotify\.com\//.test(u||'')?u:'',pic=u=>/^(https:\/\/[a-z0-9.-]+\/|img\/)/.test(u||'')?u:'img/vase.webp'
 // songs run oldest to newest, so the dial starts on the latest one
-let songs=TRACKS.map(([c,t,h,a])=>({cover:`img/${c}.webp`,title:t,artist:a,at:Date.parse('25 Dec 2026 '+h+' GMT+0530')})),sample=true,cur=songs.length-1
-songs[cur].now=true
+let songs=TRACKS.map(([c,t,h,a])=>({cover:`img/${c}.webp`,title:t,artist:a,at:Date.parse('25 Dec 2026 '+h+' GMT+0530'),length:211000})),sample=true,cur=songs.length-1
+const LIVE=!/claude/.test(location.host)
+if(!LIVE)Object.assign(songs[cur],{now:true,progress:86000,asOf:Date.now()})
 function drawRadio(){
   const p=$('.player');if(!p.clientWidth)return
-  const n=songs.find(s=>s.now);$('#live').classList.toggle('on',!!n);text($('#live span'),n?`playing now: ${n.title}`:'not playing right now')
+  const n=songs.find(s=>s.now);$('#live').classList.toggle('on',!!n);text($('#live span'),n?"playing now":'not playing right now')
   p.innerHTML=`<div class="dial"><div class="track" tabindex="0" aria-label="Recently played, use arrow keys">${songs.map(()=>'<button tabindex="-1"><img alt="" draggable="false"></button>').join('')}${songs.slice(0,7).map(()=>'<button class="again" tabindex="-1" aria-hidden="true"><img alt="" draggable="false"></button>').join('')}</div><div class="ticks"></div><div class="needle"></div></div><div class="now"><strong><span></span><small></small></strong><div class="slot"></div></div>${sample?'<p class="tag">sample songs with my own photos as covers, until spotify is connected.</p>':''}`
   const tr=$('.track',p),bs=$$('.track button',p),tk=$('.ticks',p),S=bs[0].offsetWidth,L=songs.length-1
   bs.forEach((b,i)=>{const s=songs[i%songs.length];if(i<=L)b.setAttribute('aria-label',s.title);b.firstChild.src=pic(s.cover)})
   const to=(i,b='smooth')=>tr.scrollTo({left:Math.max(0,Math.min(L,i))*S,behavior:still?'instant':b})
   const paint=()=>{const s=songs[cur],u=link(s.url),slot=$('.slot',p)
-    slot.innerHTML=`<div class="bar"><img alt=""><div><b></b><span></span></div><button class="pv" aria-label="Previous song">${PREV}</button>${u?`<button class="pp" aria-label="Play a preview">${PLAY}</button>`:''}<button class="nx" aria-label="Next song">${NEXT}</button></div>`
-    $('img',slot).src=pic(s.cover);text($('b',slot),s.title);text($('span',slot),s.artist)
-    $('.pv',slot).onclick=()=>to(cur-1);$('.nx',slot).onclick=()=>to(cur+1)
-    if(u)$('.pp',slot).onclick=()=>{const e=document.createElement('div');e.className='embed';const f=document.createElement('iframe');f.src=u.replace('.com/','.com/embed/')+'?theme=0';f.allow='autoplay; encrypted-media';f.title='Spotify player';e.append(f);slot.replaceChildren(e)}}
+    slot.innerHTML=`<div class="card-p"><div class="t"><div><b></b><span></span></div>${u?`<a class="sp" target="_blank" rel="noopener" aria-label="Open in Spotify" title="Open in Spotify"><svg viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm5 15.9a.7.7 0 0 1-1 .2c-2.6-1.6-5.900-1.900-9.800-1a.7.7 0 1 1-.3-1.300c4.200-1 7.900-.6 10.800 1.200.4.2.5.6.3.9zm1.400-3a.9.9 0 0 1-1.200.3c-3-1.800-7.500-2.400-11-1.300a.9.9 0 1 1-.5-1.600c4-1.200 9-.6 12.400 1.500.4.2.5.700.300 1.100zm.100-3.200C14.900 8.600 9 8.400 5.600 9.400a1 1 0 1 1-.6-2c4-1.200 10.500-1 14.600 1.500a1 1 0 1 1-1.100 1.800z"/></svg></a>`:''}</div><div class="time"><span></span><span></span></div><div class="prog"><i></i></div><div class="ctl"><button class="mx" aria-label="Random song" title="Random song">${MIX}</button><button class="pv" aria-label="Previous song">${PREV}</button>${u?`<a class="go" target="_blank" rel="noopener" aria-label="Play on Spotify" title="Play on Spotify">${PLAY}</a>`:`<span class="go">${PLAY}</span>`}<button class="nx" aria-label="Next song">${NEXT}</button><button class="la" aria-label="Back to latest" title="Back to latest">${LAST}</button></div></div>`
+    text($('b',slot),s.title);text($('.t span',slot),s.artist);$$('a',slot).forEach(a=>a.href=u)
+    $('.pv',slot).onclick=()=>to(cur-1);$('.nx',slot).onclick=()=>to(cur+1);$('.la',slot).onclick=()=>to(L)
+    $('.mx',slot).onclick=()=>{let i;do i=Math.floor(Math.random()*(L+1));while(L&&i===cur);to(i)};tickBar()}
   const flow=()=>{if(!tr.clientWidth)return;const s=Math.max(0,Math.min(L,tr.scrollLeft/S)),i=Math.round(s);tk.style.backgroundPositionX=tr.clientWidth/2-tr.scrollLeft+'px'
     bs.forEach((b,j)=>{const d=j-tr.scrollLeft/S,n=j>L?0:Math.max(0,1-Math.abs(d));b.style.transform=`translateX(${Math.max(-1,Math.min(1,d))*S*.4}px) scale(${1+n*.85})`})
     const lo=Math.min(Math.max(0,L-1),Math.floor(s)),a=songs[lo].at,b=songs[Math.min(L,lo+1)].at,t=a+(b-a)*(s-lo),[hm,ap]=clock(t)
@@ -127,12 +129,20 @@ function drawRadio(){
   cur=Math.min(cur,L);paint();to(cur,'instant');flow()
 }
 
+// moves the bar along with the song that is playing
+let asked=0
+function tickBar(){const s=songs[cur],c=$('.card-p');if(!c||!s)return;const len=s.length||0,run=s.now?s.progress+Date.now()-s.asOf:0,at=Math.max(0,Math.min(len,run)),[l,r]=$$('.time span',c)
+  text(l,mmss(at));text(r,mmss(len));$('.prog i',c).style.width=(len?at/len*100:0)+'%'
+  if(LIVE&&s.now&&len&&run>len+1500&&Date.now()-asked>8000){asked=Date.now();liveSpot()}}
+setInterval(tickBar,1000)
+
 /* live data. both calls go to the small functions in /api. until they answer, the saved data stays */
 const get=async u=>{const r=await fetch(u);if(!r.ok||!/json/.test(r.headers.get('content-type')))throw 0;return r.json()}
 async function liveLeet(){try{const d=await get('/api/leetcode');if(!d.days)return;DAYS=new Map(Object.entries(d.days).map(([s,n])=>[Math.floor(s/86400),+n]));SOLVED=['All','Easy','Medium','Hard'].map(k=>+d.solved[k]||0);TODAY=Math.floor(Date.now()/DAY);drawHeat()}catch(e){}}
-let key='';async function liveSpot(){if(document.hidden)return;try{const d=await get('/api/spotify');const s=[...(d.recent||[])].reverse();if(d.now)s.push({...d.now,at:Date.now(),now:true});if(!s.length)return
-  const k=s.map(x=>x.url+(x.now||'')).join();if(k===key)return;key=k;const latest=sample||cur===songs.length-1;songs=s;sample=false;if(latest)cur=s.length-1;if(!$('.embed'))drawRadio();else key=''}catch(e){}}
-if(!/claude/.test(location.host)){liveLeet();liveSpot();setInterval(liveSpot,30000);setInterval(liveLeet,600000);document.addEventListener('visibilitychange',liveSpot)}
+let key='';async function liveSpot(){if(document.hidden)return;try{const d=await get('/api/spotify');const s=[...(d.recent||[])].reverse();if(d.now)s.push({...d.now,asOf:d.now.at,at:Date.now(),now:true});if(!s.length)return
+  const k=s.map(x=>x.url+(x.now||'')).join();if(k===key){if(d.now)Object.assign(songs.at(-1),{progress:d.now.progress,asOf:d.now.at});return tickBar()}
+  key=k;const latest=sample||cur===songs.length-1;songs=s;sample=false;if(latest)cur=s.length-1;drawRadio()}catch(e){}finally{$('.player').style.visibility='';$('#live').style.visibility=''}}
+if(LIVE){$('.player').style.visibility=$('#live').style.visibility='hidden';liveLeet();liveSpot();setInterval(liveSpot,30000);setInterval(liveLeet,600000);document.addEventListener('visibilitychange',liveSpot)}
 
 /* cat: click for a flip, drag to pick it up, let go to drop or throw it. it walks home by itself */
 const cat=$('#cat'),duo=$('.duo'),C={x:0,y:0,vx:0,vy:0,r:0,mode:'idle',t:0};let moved=0,grab=null,loop=0
