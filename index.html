@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<title>Akanksha Pal</title>
+<meta name="claude:search" content="Personal portfolio website of a computer science student and engineer, dark and minimal with a light mode. Has an interactive skill map, education, experience, achievements, a LeetCode heatmap, a recently played music dial and a work page with projects and photos. A small kitten in a suit stands by the contact links saying open to work.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{const s=JSON.parse(localStorage.ap||'{}');if(s.m)document.documentElement.dataset.mode=s.m;}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Main">
+<a href="#home">home</a><i></i><a href="#work">work✨</a><i></i><a href="#contact">contact</a><i></i><a href="https://drive.google.com/file/d/1KV_CjWmWB73osabR25mT8XuiadTf_OBj/view?usp=sharing" target="_blank" rel="noopener">resume</a>
+<button id="mode" aria-label="Switch between dark and light"></button>
+</nav>
+</div>
+
+<main id="home">
+<div class="wrap">
+<div class="hero">
+<div class="me"><div class="pic"><img src="img/me.webp" alt="Akanksha"><span>🌻</span></div>
+<div><h1>Hey, I am Akanksha</h1><p>a little chalant, mostly solving problems and building things that make sense (on good days).</p><p>19, she/her</p></div></div>
+<section class="map-s" aria-label="Skill map"><div class="map" id="map"></div><p class="say" id="say" aria-live="polite"></p></section>
+</div>
+
+<section><h2>education.</h2><div><div class="item"><div class="top"><h3>Indira Gandhi Delhi Technical University for Women</h3><span>2024 - 2028</span></div><p>Bachelor of Technology in Computer Science and Engineering</p><p>CGPA: 8.75</p></div></div></section>
+
+<section><h2>worked as.</h2><div>
+<div class="item"><div class="top"><h3>Forward Deployed Engineer Intern, 108 Systems</h3><span>Dec, 2026 - Present</span></div><ul><li>Building production Gen AI features on LLM APIs: RAG pipelines (ingestion, embeddings, vector search) and MCP-based agent workflows that call external tools.</li><li>Shipping end-to-end features in React, TypeScript and Node.js, plus on-chain integrations on XRPL/EVM (wallet connect, transaction signing).</li></ul></div>
+<div class="item"><div class="top"><h3>Cyber Security &amp; Digital Forensics Intern, IGDTUW</h3><span>June, 2026 - July, 2026</span></div><ul><li>Trained in secure coding, web security, cyber investigations and digital forensics.</li><li>Hands-on labs in vulnerability assessment, forensic analysis and secure application development.</li></ul></div>
+<div class="item"><div class="top"><h3>Full Stack Development Intern, IGDTUW</h3><span>June, 2025 - July, 2025</span></div><ul><li>Full-stack web apps on the MERN stack and TypeScript, with LLM API integration and cloud deployment.</li><li>Built <a class="go" href="https://stash-igdtuw.vercel.app/" target="_blank" rel="noopener">Stash</a>, an academic resource portal: 348% month on month growth and 16,700+ weekly visits.</li></ul></div>
+</div></section>
+
+<section><h2>achievements.</h2><div><div class="item"><ul style="margin-top:0">
+<li><b>HACKAVENSIS 2026, 1st place</b>: 24-hour hackathon at MSIT, Delhi with 1200+ participants.</li>
+<li><b>LeetCode Knight</b> and <b>Codeforces Pupil</b> (1240), 1000+ problems solved across platforms.</li>
+<li><b>ICPC AlgoQueen 2026</b>: top third of 1063 participants in the college category.</li>
+<li><b>CP and DSA mentor</b> at GDG and LeanIn, IGDTUW: 100+ students mentored.</li>
+<li><b>HPAIR Asia Delegate 2025</b>: Harvard University’s summit in Tokyo, 6% acceptance rate.</li>
+<li><b>IGDTUW Student Excellence Award 2025</b>: for academic and co-curricular work.</li>
+<li><b>IIT Delhi STEM Mentee 2023-24</b>: 1 of 32 picked across Delhi, for cryptography and network security.</li>
+</ul></div></div></section>
+
+<section><h2>leetcode.</h2><div class="heat" id="heat"></div></section>
+<section class="radio" id="s-radio"><div class="rh"><h2>on repeat.</h2><span class="live" id="live"><i></i><span></span></span></div><div class="player"></div></section>
+
+<section id="s-contact"><h2>contact, socials.</h2><div class="duo"><p class="bub" id="bub">open to work!</p><button class="cat" id="cat" aria-label="Play with the cat"><img draggable="false" src="img/cat.webp" alt="A kitten in a black suit and pink tie holding a briefcase"></button></div><dl class="links" id="links"></dl></section>
+</div>
+</main>
+
+<main id="work" hidden><div class="wrap">
+<div class="me"><div class="pic"><img src="img/me.webp" alt="Akanksha"><span>🌻</span></div><div><h1>Hey, I am Akanksha</h1><p>a little chalant, mostly solving problems and building things that make sense (on good days).</p><p>19, she/her</p></div></div>
+<div class="tabs" role="tablist"><button role="tab" id="t-web" class="on" aria-selected="true">web</button><button role="tab" id="t-pic" aria-selected="false" aria-label="photos">📸</button></div>
+<div class="cards" id="cards"></div><div class="photos" id="photos" tabindex="0" aria-label="Photos, opens on hover or tap" hidden></div>
+</div></main>
+
+
+<footer>@ akanksha pal 2026</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>

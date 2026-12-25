@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": ".",
+  "redirects": [{ "source": "/crafts", "destination": "/#work", "permanent": false }]
+}

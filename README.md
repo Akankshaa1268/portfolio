@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# portfolio
 
-## Getting Started
+Plain HTML, CSS and JS. No build step. Vercel serves the page and runs the two small functions in `api/`.
 
-First, run the development server:
+- `data.js` has the projects, links, skills and photos. Edit this to add a project.
+- `api/leetcode.js` reads the public LeetCode calendar. No key needed.
+- `api/spotify.js` reads what is playing and the recent plays. Needs three keys.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Put it live
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. In your portfolio repo: `git checkout -b redesign`
+2. Clear the old site from this branch: `git rm -r .` (it stays safe on main)
+3. Copy everything from this folder in, including `.gitignore` and `.vercelignore`
+4. `git add -A`, `git commit -m "new portfolio design"`, `git push -u origin redesign`
+5. Open the preview link Vercel makes for the branch. When you are happy, merge to main.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Connect Spotify
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+1. https://developer.spotify.com/dashboard, create an app, tick Web API
+2. Redirect URI, exactly: `http://127.0.0.1:8888/callback`
+3. On your computer: `node scripts/spotify-token.mjs`, paste the client id and secret, open the link, log in
+4. Vercel > project > Settings > Environment Variables, for Production and Preview:
+   `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`
+5. Redeploy. Check `/api/spotify` in the browser, it should show your songs.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The refresh token lasts 180 days. When the radio stops, do steps 3 to 5 again.
+Never commit these keys.
