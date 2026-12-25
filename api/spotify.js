@@ -4,14 +4,21 @@ let saved = { token: '', until: 0 }
 
 async function token() {
   if (Date.now() < saved.until) return saved.token
-  const { SPOTIFY_CLIENT_ID: id, SPOTIFY_CLIENT_SECRET: secret, SPOTIFY_REFRESH_TOKEN: refresh } = process.env
+  // drop any spaces, line breaks or quotes that came along when the keys were pasted
+  const [id, secret, refresh] = ['CLIENT_ID', 'CLIENT_SECRET', 'REFRESH_TOKEN'].map((k) => (process.env['SPOTIFY_' + k] || '').replace(/[\s"']/g, ''))
   if (!id || !secret || !refresh) throw new Error('spotify keys are not set in vercel')
   const r = await fetch('https://accounts.spotify.com/api/token', {
     method: 'POST',
     headers: { authorization: 'Basic ' + Buffer.from(`${id}:${secret}`).toString('base64'), 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh }),
   })
-  if (!r.ok) throw new Error(`spotify login failed (${r.status}). if it worked before, make a new refresh token`)
+  if (!r.ok) {
+    const why = (await r.json().catch(() => ({}))).error
+    throw new Error(
+      why === 'invalid_client' ? 'spotify says the client id or client secret is wrong'
+      : why === 'invalid_grant' ? 'spotify says the refresh token is wrong or expired, make a new one'
+      : `spotify login failed (${r.status} ${why || ''})`)
+  }
   const d = await r.json()
   saved = { token: d.access_token, until: Date.now() + (d.expires_in - 60) * 1000 }
   return saved.token
