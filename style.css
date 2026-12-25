@@ -123,3 +123,8 @@ footer{border-top:1px solid var(--line);text-align:center;color:var(--dim);paddi
 
 @media(min-width:900px){.links{margin-top:-9px}}
 
+
+/* sign off sits on the right of contact on laptops, and stays a normal footer on phones */
+.sign{display:none}
+@media(min-width:900px){.sign{display:block;position:absolute;right:0;bottom:25px;color:var(--dim)}#s-contact{margin-bottom:56px}#home:not([hidden])~footer{display:none}
+footer{border:0;text-align:right;max-width:980px;margin-inline:auto;padding-inline:40px}}
