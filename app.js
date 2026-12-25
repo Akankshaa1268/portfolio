@@ -101,7 +101,7 @@ const ico=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>
 // two bars like a pause sign, moving with the music
 const BARS='<span class="beat"><i></i><i></i></span>'
 const IST={timeZone:'Asia/Kolkata'},clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',...IST}).toLowerCase().split(/\s/),day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',...IST}).toLowerCase()
-const text=(el,s)=>el.textContent=s,link=u=>/^https:\/\/open\.spotify\.com\//.test(u||'')?u:'',pic=u=>/^(https:\/\/[a-z0-9.-]+\/|img\/)/.test(u||'')?u:'img/vase.webp'
+const text=(el,s)=>el.textContent=s,link=u=>/^https:\/\/open\.spotify\.com\//.test(u||'')?u:'',pic=u=>/^(https:\/\/[a-z0-9.-]+\/|img\/)/.test(u||'')?u:'img/nainital.webp'
 // the latest song sits in the middle and the older ones go left and right in turn, each song once
 const fan=l=>{const seen=new Set,a=[];for(const x of l){const k=x.url||x.title;if(seen.has(k))continue;seen.add(k);a.length%2?a.unshift(x):a.push(x)}return a}
 const home=()=>songs.reduce((m,x,i)=>x.now||(!songs[m].now&&x.at>songs[m].at)?i:m,0)
