@@ -12,7 +12,7 @@ icon()
 
 /* static lists */
 $('#links').innerHTML=LINKS.map(([k,t,u])=>`<dt>${k}</dt><dd><a href="${u}" target="_blank" rel="noopener">${t}${OUT}</a></dd>`).join('')
-$('#cards').innerHTML=WORK.map(([n,i,u,c,d,g])=>`<article class="card"><a class="shot" href="${u}" target="_blank" rel="noopener" aria-label="Open ${n}"><img src="img/${i}.webp" alt="${n} screenshot"><span>${OUT}</span></a><h3>${n}</h3><div class="chips">${c.split(',').map(x=>`<span>${x}</span>`).join('')}</div><p>${d}</p>${g?`<a class="code" href="${g}" target="_blank" rel="noopener">code${OUT}</a>`:''}</article>`).join('')
+$('#cards').innerHTML=WORK.map(([n,i,u,c,d,g])=>`<article class="card">${u?`<a class="shot" href="${u}" target="_blank" rel="noopener" aria-label="Open ${n}"><img src="img/${i}.webp" alt="${n} screenshot"><span>${OUT}</span></a>`:`<div class="shot"><img src="img/${i}.webp" alt="${n}"></div>`}<h3>${n}</h3><div class="chips">${c.split(',').map(x=>`<span>${x}</span>`).join('')}</div><p>${d}</p>${g?`<a class="code" href="${g}" target="_blank" rel="noopener">code${OUT}</a>`:''}</article>`).join('')
 $('#photos').innerHTML=PHOTOS.map(p=>`<div><img src="img/${p[0]}.webp" alt="${p[1]}"></div>`).join('')
 const tab=w=>{$('#cards').hidden=!w;$('#photos').hidden=w;for(const[i,o]of[['#t-web',w],['#t-pic',!w]]){$(i).classList.toggle('on',o);$(i).setAttribute('aria-selected',o)}}
 $('#t-web').onclick=()=>tab(true);$('#t-pic').onclick=()=>{tab(false);stack(false,true)}
@@ -21,7 +21,7 @@ $('#t-web').onclick=()=>tab(true);$('#t-pic').onclick=()=>{tab(false);stack(fals
 const ph=$('#photos'),pcs=$$('#photos div');let opened=false
 function stack(o,instant){
   opened=o;const W=ph.clientWidth;if(!W)return
-  const G=W<560?14:20,S=Math.min(256,W<560?(W-G)/2:(W-2*G)/3),cols=Math.max(2,Math.min(3,Math.floor((W+G)/(S+G)))),off=(W-cols*S-(cols-1)*G)/2,n=pcs.length,mid=Math.floor(n/2)
+  const G=W<560?14:20,S=Math.min(256,W<560?(W-G)/2:(W-2*G)/3),cols=Math.max(2,Math.min(4,Math.floor((W+G)/(S+G)))),off=(W-cols*S-(cols-1)*G)/2,n=pcs.length,mid=Math.floor(n/2)
   if(instant)pcs.forEach(p=>p.style.transition='none')
   pcs.forEach((p,i)=>{p.style.width=p.style.height=S+'px'
     const left=i<=mid,k=left?i:n-1-i,last=n-n%cols,extra=i>=last?(cols-n%cols)*(S+G)/2:0
