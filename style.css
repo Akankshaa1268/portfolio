@@ -97,7 +97,7 @@ body:has(#work:not([hidden]))>.wrap,#work .wrap{max-width:880px}
 .shot span{position:absolute;inset:0;margin:auto;width:36px;height:36px;border-radius:50%;background:#fffc;color:#444;display:none;place-items:center}.shot span svg{width:17px;fill:currentColor}
 .card:hover a.shot img,a.shot:focus-visible img{opacity:.55}.card:hover a.shot span,a.shot:focus-visible span{display:grid}
 .card h3{font-size:17px;margin-top:12px}.chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 8px}.chips span{background:var(--chip);color:var(--dim);border-radius:5px;padding:2px 8px;font-size:13px}
-.code{display:inline-flex;align-items:center;gap:4px;min-height:36px;color:var(--dim);font-size:15px}.code:hover{color:var(--ink)}.code svg{width:15px;fill:currentColor}.card p{color:var(--dim);font-size:15px;line-height:1.55}
+.card p{color:var(--dim);font-size:15px;line-height:1.55}
 
 /* first screen: intro left, map right, no scrolling needed */
 .hero{display:grid;grid-template-columns:clamp(210px,26vw,340px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}

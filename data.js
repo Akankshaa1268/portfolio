@@ -6,10 +6,10 @@ const LINKS=[
 ['Codeforces','@akankshapal','https://codeforces.com/profile/akankshapal'],
 ['Resume','/resume','https://drive.google.com/file/d/1KV_CjWmWB73osabR25mT8XuiadTf_OBj/view?usp=sharing']]
 
-// name, image, link, stack, description, code link (optional). leave the link empty for no link
+// name, image, link, stack, description. leave the link empty for no link
 const WORK=[
 ['InterviewEasy','intervieweasy-dark','https://intervieweasy.in/','Next.js,React,Supabase,Razorpay','Interview prep platform with 12,900+ engineers: real questions from 200+ companies, DSA sheets, system design, daily plans and 1:1 mentor bookings.'],
-['Kohra Kavach','kohra','https://kohra-kavach.onrender.com/','Next.js,TypeScript,AWS,MQTT,Node.js','Fog crash warnings for Indian highways. When one vehicle brakes hard, everyone behind it gets a voice alert in Hindi or English within milliseconds. Covers 8 expressways.','https://github.com/Akankshaa1268/kohra-kavach'],
+['Kohra Kavach','kohra','https://kohra-kavach.onrender.com/','Next.js,TypeScript,AWS,MQTT,Node.js','Fog crash warnings for Indian highways. When one vehicle brakes hard, everyone behind it gets a voice alert in Hindi or English within milliseconds. Covers 8 expressways.'],
 ['Prism','mrbingo','https://mrbingo-two.vercel.app/','React,JavaScript,Node.js,Firebase,Vite','An AI-powered behavioral intelligence web platform that analyzes cognitive game data to predict emotional triggers and generate actionable insights for parents of neurodivergent children.'],
 ['Traffic Management Model','parking','https://parking.codexarena.app/','Python,Dockerfile,HTML','AI that finds illegal-parking hotspots, scores their impact on traffic, predicts where they will be next and gives officers a mobile playbook.'],
 ['Stash','stash','https://stash-igdtuw.vercel.app/','React,TypeScript,Tailwind','An academic resource portal with curated branch-wise and semester-wise notes, PYQs and books. 16,700+ weekly visits.'],
