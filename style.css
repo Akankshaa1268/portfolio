@@ -118,7 +118,6 @@ body:has(#work:not([hidden]))>.wrap,#work .wrap{max-width:880px}
 .photos img{width:100%;height:100%;object-fit:cover;transition:transform .3s}.photos img:hover{transform:scale(1.05)}
 
 /* playing now */
-.live{display:inline-flex;align-items:center;gap:8px;color:var(--dim);font-size:15.5px}.live i{width:8px;height:8px;border-radius:50%;background:var(--faint)}.live.on{color:var(--ink)}.live.on i{background:var(--hot);animation:beat 1.6s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.5);opacity:.5}}
 .rh{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}.rh h2{font-size:18px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 

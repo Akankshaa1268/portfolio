@@ -157,7 +157,7 @@ async function hear(s){
 clip.a.onended=()=>clip.on&&hush();clip.a.ontimeupdate=()=>clip.on&&tickBar()
 function drawRadio(){
   const p=$('.player');if(!p.clientWidth)return
-  const n=songs.find(s=>s.now);$('#live').classList.toggle('on',!!n);text($('#s-radio h2'),n?'currently listening to.':'last listened to.');text($('#live span'),n?"playing now":'not playing right now')
+  const n=songs.find(s=>s.now);text($('#s-radio h2'),n?'currently listening to.':'last listened to.');
   p.innerHTML=`<div class="dial"><div class="track" tabindex="0" aria-label="Recently played, use arrow keys">${songs.map(()=>'<button tabindex="-1"><img alt="" draggable="false"></button>').join('')}</div><div class="ticks"></div><div class="needle"></div></div><div class="now"><strong><span></span><small></small></strong><div class="slot"></div></div>${sample?'<p class="tag">sample songs with my own photos as covers, until spotify is connected.</p>':''}`
   const tr=$('.track',p),bs=$$('.track button',p),tk=$('.ticks',p),S=bs[0].offsetWidth,L=songs.length-1
   bs.forEach((b,i)=>{const s=songs[i];b.setAttribute('aria-label',s.title);b.firstChild.src=pic(s.cover)})
@@ -198,8 +198,8 @@ const get=async u=>{const r=await fetch(u);if(!r.ok||!/json/.test(r.headers.get(
 async function liveLeet(){try{const d=await get('/api/leetcode');if(!d.days)return;DAYS=new Map(Object.entries(d.days).map(([s,n])=>[Math.floor(s/86400),+n]));SOLVED=['All','Easy','Medium','Hard'].map(k=>+d.solved[k]||0);TODAY=Math.floor(Date.now()/DAY);drawHeat()}catch(e){}}
 let key='';async function liveSpot(){if(document.hidden)return;try{const d=await get('/api/spotify');const s=fan([...(d.now?[{...d.now,asOf:d.now.at,at:Date.now(),now:true}]:[]),...(d.recent||[])]);if(!s.length)return
   const k=s.map(x=>x.url+(x.now||'')).join();if(k===key){if(d.now)Object.assign(songs[home()],{progress:d.now.progress,asOf:d.now.at});return tickBar()}
-  key=k;const latest=sample||cur===home();songs=s;sample=false;const at=clip.k?songs.findIndex(x=>x.url===clip.k):-1;if(at>=0)cur=at;else if(latest)cur=home();drawRadio();hearing()}catch(e){}finally{$('.player').style.visibility='';$('#live').style.visibility=''}}
-if(LIVE){$('.player').style.visibility=$('#live').style.visibility='hidden';liveLeet();liveSpot();setInterval(liveSpot,30000);setInterval(liveLeet,600000);document.addEventListener('visibilitychange',liveSpot)}
+  key=k;const latest=sample||cur===home();songs=s;sample=false;const at=clip.k?songs.findIndex(x=>x.url===clip.k):-1;if(at>=0)cur=at;else if(latest)cur=home();drawRadio();hearing()}catch(e){}finally{$('.player').style.visibility=''}}
+if(LIVE){$('.player').style.visibility='hidden';liveLeet();liveSpot();setInterval(liveSpot,30000);setInterval(liveLeet,600000);document.addEventListener('visibilitychange',liveSpot)}
 
 /* cat: click for a flip, drag to pick it up, let go to drop or throw it. it walks home by itself */
 const cat=$('#cat'),duo=$('.duo'),C={x:0,y:0,vx:0,vy:0,r:0,mode:'idle',t:0};let moved=0,grab=null,loop=0
