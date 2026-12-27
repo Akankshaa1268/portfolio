@@ -15,7 +15,7 @@ const WORK=[
 ['Stash','stash','https://stash-igdtuw.vercel.app/','React,TypeScript,Tailwind','An academic resource portal with curated branch-wise and semester-wise notes, PYQs and books. 16,700+ weekly visits.'],
 ['NeuroLens','neuro','https://github.com/Akankshaa1268/neuro','React.js,Three.js,FastAPI,TensorFlow','Surgical decision platform that turns 2D MRI slices into 3D digital twins using a 3D U-Net segmentation pipeline.'],
 ['3d Portfolio','threed','https://akankshapal.vercel.app/','Three.js,React,Framer Motion,Vite','Smooth animations, dynamic sections and interactive 3D elements.'],
-['Fire Fighting Robot','robot','','Arduino,IoT,Flame sensors,Servo','An autonomous ground vehicle that senses which direction a fire is in, drives itself towards it, and puts it out with a pump and a servo that sweeps the spray.'],
+['Fire Extinguisher','robot','','Arduino,IoT,Flame sensors,Servo','An autonomous ground vehicle that senses which direction a fire is in, drives itself towards it, and puts it out with a pump and a servo that sweeps the spray.'],
 ['Tarzan','tarzan','https://github.com/Akankshaa1268/tarzan','Node.js,TypeScript,FastAPI,Firebase','An F1 platform where fans break down races, simulate strategy and vote on pit wall decisions, using real telemetry.'],
 ['Petora','petora','https://github.com/Akankshaa1268/petora-frontend','React,JavaScript,Three.js,CSS','A web tool for animals and humans: detects animal emotions and diseases, and gives people 3D assessments with nearby doctor recommendations.']]
 
@@ -31,8 +31,8 @@ const NODES=[
 ['git',2,54,'version control behind every project here.'],
 ['operating systems',5,78,'cs core at igdtuw.'],
 ['networks',18,64,'first met it as a stem mentee at iit delhi, through cryptography.'],
-['iot',14,96,'an autonomous fire fighting robot, and live vehicle data in kohra kavach.'],
-['arduino',26,99,'the brain of my fire fighting robot: flame sensors, motors, pump and servo.'],
+['iot',14,96,'my fire extinguisher project, and live vehicle data in kohra kavach.'],
+['arduino',26,99,'used in my iot project, a fire extinguisher.'],
 ['aws',36,56,'the lambda, dynamodb and iot core stack i wrote for kohra kavach.'],
 ['web security',28,86,'secure coding and forensics labs at igdtuw.'],
 ['system design',26,46,'cs core, and the hld and lld library inside intervieweasy.'],
