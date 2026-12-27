@@ -126,6 +126,35 @@ const home=()=>songs.reduce((m,x,i)=>x.now||(!songs[m].now&&x.at>songs[m].at)?i:
 let songs=fan(TRACKS.map(([c,t,h,a])=>({cover:`img/${c}.webp`,title:t,artist:a,at:Date.parse('25 Dec 2026 '+h+' GMT+0530'),length:211000})).reverse()),sample=true,cur=home()
 const LIVE=!/claude/.test(location.host)
 if(!LIVE)Object.assign(songs[cur],{now:true,progress:86000,asOf:Date.now()})
+
+/* clips: tap a cover to hear 30 seconds of it. found by title, artist and length, so it is the same recording */
+const clip={k:'',on:false,busy:false,msg:'',a:new Audio},found=new Map,bare=t=>t.toLowerCase().replace(/[([].*$/,'').replace(/ - .*$/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+async function findClip(s){
+  if(found.has(s.url))return found.get(s.url)
+  const who=s.artist.split(',').map(bare),t=bare(s.title),odd=/remix|instrumental|sped up|slowed|lofi|karaoke|cover|dialogues|reprise/i
+  for(const c of['IN','US']){
+    const r=await fetch(`https://itunes.apple.com/search?media=music&entity=song&limit=15&country=${c}&term=${encodeURIComponent(s.title+' '+s.artist.split(',')[0])}`);if(!r.ok)throw 0
+    const m=(await r.json()).results.filter(x=>x.previewUrl&&bare(x.trackName)===t&&who.some(w=>w&&bare(x.artistName).includes(w))&&(odd.test(s.title)||!odd.test(x.trackName))).map(x=>[Math.abs(x.trackTimeMillis-s.length),x]).sort((a,b)=>a[0]-b[0])[0]
+    if(m&&m[0]<8000){found.set(s.url,m[1].previewUrl);return m[1].previewUrl}}
+  found.set(s.url,null);return null}
+let painted=()=>{}
+const hearing=()=>{duo.classList.toggle('hear',clip.on||songs.some(s=>s.now));painted();tickBar()}
+function hush(){clip.a.pause();Object.assign(clip,{k:'',on:false,busy:false,msg:''});hearing()}
+async function hear(s){
+  if(!s||!link(s.url))return
+  if(clip.k===s.url&&(clip.on||clip.busy))return hush()
+  const a=clip.a;a.pause()
+  // phones only allow sound that starts inside the tap, so open the player before looking the song up
+  if(!a.src){a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';a.play().catch(()=>{})}
+  Object.assign(clip,{k:s.url,on:false,busy:true,msg:''});hearing()
+  const mine=()=>clip.k===s.url
+  try{const c=await findClip(s);if(!mine())return
+    if(!c){Object.assign(clip,{busy:false,msg:'no clip for this one, open it in spotify.'});return hearing()}
+    a.src=c;a.volume=0;await a.play();if(!mine())return
+    Object.assign(clip,{on:true,busy:false});const t0=performance.now();(function up(){a.volume=Math.min(.8,(performance.now()-t0)/700*.8);if(a.volume<.8&&clip.on)requestAnimationFrame(up)})()
+  }catch(e){if(!mine())return;Object.assign(clip,{on:false,busy:false,msg:'could not play it, try again.'})}
+  hearing()}
+clip.a.onended=()=>clip.on&&hush();clip.a.ontimeupdate=()=>clip.on&&tickBar()
 function drawRadio(){
   const p=$('.player');if(!p.clientWidth)return
   const n=songs.find(s=>s.now);$('#live').classList.toggle('on',!!n);text($('#live span'),n?"playing now":'not playing right now')
@@ -133,25 +162,33 @@ function drawRadio(){
   const tr=$('.track',p),bs=$$('.track button',p),tk=$('.ticks',p),S=bs[0].offsetWidth,L=songs.length-1
   bs.forEach((b,i)=>{const s=songs[i];b.setAttribute('aria-label',s.title);b.firstChild.src=pic(s.cover)})
   const to=(i,b='smooth')=>tr.scrollTo({left:Math.max(0,Math.min(L,i))*S,behavior:still?'instant':b})
-  const paint=()=>{const s=songs[cur],u=link(s.url),slot=$('.slot',p)
-    slot.innerHTML=`<div class="mini${s.now?' on':''}"><div class="row">${u?'<a class="go" target="_blank" rel="noopener">':'<span class="go">'}${s.now?BARS:PLAY}${u?'</a>':'</span>'}<div class="t"><b></b><span></span></div><span class="time"></span>${u?`<a class="sp" target="_blank" rel="noopener" aria-label="Open in Spotify" title="Open in Spotify"><svg viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm5 15.9a.7.7 0 0 1-1 .2c-2.6-1.6-5.900-1.900-9.800-1a.7.7 0 1 1-.3-1.300c4.200-1 7.900-.6 10.800 1.200.4.2.5.6.3.9zm1.400-3a.9.9 0 0 1-1.200.3c-3-1.800-7.500-2.400-11-1.300a.9.9 0 1 1-.5-1.600c4-1.200 9-.6 12.400 1.500.4.2.5.700.300 1.100zm.100-3.200C14.900 8.600 9 8.400 5.600 9.400a1 1 0 1 1-.6-2c4-1.200 10.500-1 14.600 1.500a1 1 0 1 1-1.100 1.800z"/></svg></a>`:''}</div><div class="prog"><i></i></div></div>`
+  const paint=()=>{const s=songs[cur],u=link(s.url),slot=$('.slot',p),mine=!!u&&clip.k===s.url
+    slot.innerHTML=`<div class="mini${s.now?' on':''}${mine&&clip.on?' clip':''}${mine&&clip.busy?' busy':''}"><div class="row">${u?`<button class="go${s.now?' both':''}">`:'<span class="go">'}${mine&&clip.on?BARS:s.now&&u?BARS+PLAY:PLAY}${u?'</button>':'</span>'}<div class="t"><b></b><span></span></div><span class="time"></span>${u?`<a class="sp" target="_blank" rel="noopener" aria-label="Open in Spotify" title="Open in Spotify"><svg viewBox="0 0 24 24"><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm5 15.9a.7.7 0 0 1-1 .2c-2.6-1.6-5.900-1.900-9.800-1a.7.7 0 1 1-.3-1.300c4.200-1 7.900-.6 10.800 1.200.4.2.5.6.3.9zm1.400-3a.9.9 0 0 1-1.200.3c-3-1.800-7.500-2.400-11-1.300a.9.9 0 1 1-.5-1.600c4-1.200 9-.6 12.400 1.500.4.2.5.700.300 1.100zm.100-3.200C14.900 8.600 9 8.400 5.600 9.400a1 1 0 1 1-.6-2c4-1.200 10.500-1 14.600 1.500a1 1 0 1 1-1.100 1.800z"/></svg></a>`:''}</div><div class="prog"><i></i></div></div>${u?'<p class="clipnote"></p>':''}`
     text($('b',slot),s.title);text($('.t span',slot),s.artist);$$('a',slot).forEach(a=>a.href=u)
-    const go=$('.go',slot);go.title=s.now?'Playing now, open in Spotify':'Play on Spotify';if(u)go.setAttribute('aria-label',go.title);tickBar()}
-  const flow=()=>{if(!tr.clientWidth)return;const s=Math.max(0,Math.min(L,tr.scrollLeft/S)),i=Math.round(s);tk.style.backgroundPositionX=tr.clientWidth/2-tr.scrollLeft+'px'
+    const go=$('.go',slot),note=$('.clipnote',slot)
+    if(u){go.title=mine&&clip.on?'Stop':'Hear a clip';go.setAttribute('aria-label',go.title);go.onclick=()=>hear(s)
+      if(mine&&clip.on){note.innerHTML='<a target="_blank" rel="noopener">play full song</a>';note.firstElementChild.href=u}else text(note,mine&&clip.busy?'finding it...':mine&&clip.msg||'tap a cover to hear it.')}
+    tickBar()}
+  painted=paint;let tune=0
+  const flow=()=>{if(!tr.clientWidth)return;const s=Math.max(0,Math.min(L,tr.scrollLeft/S)),i=Math.round(s);tk.style.backgroundPositionX=tr.clientWidth/2-tr.scrollLeft-(clip.on?clip.a.currentTime*6.2:0)+'px'
     bs.forEach((b,j)=>{const d=j-tr.scrollLeft/S,n=Math.max(0,1-Math.abs(d));b.firstChild.style.transform=`translateX(${Math.max(-1,Math.min(1,d))*(S-12)*.425}px) scale(${1+n*.85})`})
     const x=songs[i],[hm,ap]=clock(x.at);text($('.now strong span',p),x.now?'now':hm);text($('.now small',p),x.now?'':ap+(sample?'':', '+day(x.at)))
-    if(i!==cur){cur=i;paint()}}
-  tr.onscroll=flow;tr.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();to(cur+(e.key==='ArrowRight'?1:-1))}}
+    if(i!==cur){cur=i;paint()
+      // like a radio: turn the dial while a clip plays and it moves on to the next song
+      clearTimeout(tune);if(clip.on)tune=setTimeout(()=>{if(clip.on&&songs[cur].url!==clip.k)hear(songs[cur])},450)}}
+  p.flow=flow
+  tr.onscroll=flow;tr.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();to(cur+(e.key==='ArrowRight'?1:-1))}else if(e.key==='Enter'||e.key===' '){e.preventDefault();hear(songs[cur])}}
   let dg=null,mv=0;tr.onpointerdown=e=>{mv=0;if(e.pointerType==='mouse')dg=[e.clientX,tr.scrollLeft]}
   tr.onpointermove=e=>{if(!dg||!e.buttons)return;mv=Math.max(mv,Math.abs(e.clientX-dg[0]));if(mv>4){tr.style.scrollSnapType='none';tr.scrollLeft=dg[1]-(e.clientX-dg[0])*1.2}}
   tr.onpointerup=tr.onpointerleave=()=>{if(dg&&mv>4){to(Math.round(tr.scrollLeft/S));setTimeout(()=>tr.style.scrollSnapType='',400)}dg=null}
-  bs.forEach((b,i)=>b.onclick=()=>mv<5&&to(i))
+  bs.forEach((b,i)=>b.onclick=()=>{if(mv<5){to(i);hear(songs[i])}})
   cur=Math.min(cur,L);paint();to(cur,'instant');flow()
 }
 
 // moves the bar along with the song that is playing
 let asked=0
-function tickBar(){const s=songs[cur],c=$('.mini');if(!c||!s)return;const len=s.length||0,run=s.now?s.progress+Date.now()-s.asOf:0,at=Math.max(0,Math.min(len,run))
+function tickBar(){const s=songs[cur],c=$('.mini');if(!c||!s)return;if(clip.on&&clip.k===s.url){const d=clip.a.duration||30,n=clip.a.currentTime;text($('.time',c),`${mmss(n*1000)} / ${mmss(d*1000)}`);$('.prog i',c).style.width=n/d*100+'%';return $('.player').flow?.()}
+  const len=s.length||0,run=s.now?s.progress+Date.now()-s.asOf:0,at=Math.max(0,Math.min(len,run))
   text($('.time',c),s.now?`${mmss(at)} / ${mmss(len)}`:mmss(len));$('.prog i',c).style.width=(len?at/len*100:0)+'%'
   if(LIVE&&s.now&&len&&run>len+1500&&Date.now()-asked>8000){asked=Date.now();liveSpot()}}
 setInterval(tickBar,1000)
@@ -161,7 +198,7 @@ const get=async u=>{const r=await fetch(u);if(!r.ok||!/json/.test(r.headers.get(
 async function liveLeet(){try{const d=await get('/api/leetcode');if(!d.days)return;DAYS=new Map(Object.entries(d.days).map(([s,n])=>[Math.floor(s/86400),+n]));SOLVED=['All','Easy','Medium','Hard'].map(k=>+d.solved[k]||0);TODAY=Math.floor(Date.now()/DAY);drawHeat()}catch(e){}}
 let key='';async function liveSpot(){if(document.hidden)return;try{const d=await get('/api/spotify');const s=fan([...(d.now?[{...d.now,asOf:d.now.at,at:Date.now(),now:true}]:[]),...(d.recent||[])]);if(!s.length)return
   const k=s.map(x=>x.url+(x.now||'')).join();if(k===key){if(d.now)Object.assign(songs[home()],{progress:d.now.progress,asOf:d.now.at});return tickBar()}
-  key=k;const latest=sample||cur===home();songs=s;sample=false;if(latest)cur=home();drawRadio()}catch(e){}finally{$('.player').style.visibility='';$('#live').style.visibility=''}}
+  key=k;const latest=sample||cur===home();songs=s;sample=false;const at=clip.k?songs.findIndex(x=>x.url===clip.k):-1;if(at>=0)cur=at;else if(latest)cur=home();drawRadio();hearing()}catch(e){}finally{$('.player').style.visibility='';$('#live').style.visibility=''}}
 if(LIVE){$('.player').style.visibility=$('#live').style.visibility='hidden';liveLeet();liveSpot();setInterval(liveSpot,30000);setInterval(liveLeet,600000);document.addEventListener('visibilitychange',liveSpot)}
 
 /* cat: click for a flip, drag to pick it up, let go to drop or throw it. it walks home by itself */
@@ -194,7 +231,7 @@ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||still||C.mode!=='
 /* pages */
 function draw(){reset();drawMap();drawHeat();drawRadio();stack(opened,true)}
 function route(){const h=location.hash.slice(1)||'home',pg=h==='work'?'work':'home',was=$('main:not([hidden])').id
-  $$('main').forEach(m=>m.hidden=m.id!==pg);$$('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+h));if(pg!==was)draw()
+  $$('main').forEach(m=>m.hidden=m.id!==pg);$$('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+h));if(pg!==was){if(clip.k)hush();draw()}
   if(h==='contact'||h==='radio')requestAnimationFrame(()=>$('#s-'+h).scrollIntoView({behavior:still?'instant':'smooth'}));else scrollTo(0,0)}
 addEventListener('hashchange',route);$$('nav a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.hash===location.hash)route()}))
 let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{const w=innerWidth!==lw;if(w||Math.abs(innerHeight-lh)>120){lw=innerWidth;lh=innerHeight;draw()}})
