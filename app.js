@@ -33,9 +33,14 @@ ph.onpointerenter=e=>e.pointerType==='mouse'&&stack(true);ph.onpointerleave=e=>e
 let tap='';ph.onpointerdown=e=>tap=e.pointerType;ph.onclick=()=>{if(tap!=='mouse')stack(!opened)};ph.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stack(!opened)}}
 
 /* map */
-const map=$('#map'),say=$('#say'),REST=matchMedia('(hover:none)').matches?'everything i have worked with so far.<br>tap one for where it got used.':'everything i have worked with so far.<br>hover to trace it, drag it around, click for where it got used.'
-let raf=0,G=null
+const map=$('#map'),say=$('#say'),REST=matchMedia('(hover:none)').matches?'everything i have worked with so far.<br>tap one for where it got used.':'everything i have worked with so far.<br>hover to trace it, drag to spin it, click for where it got used.'
+let raf=0,G=null,yaw=.5,pitch=.25
 const near=id=>EDGES.filter(e=>e.includes(id)).map(e=>e[0]===id?e[1]:e[0])
+// skills spread evenly over a ball, then swapped around until linked ones sit close together
+const BALL=(()=>{const n=NODES.length,at=NODES.map((_,i)=>{const y=1-(i+.5)/n*2,q=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*q,y,Math.sin(a)*q]}),id=NODES.map(x=>x[0]),L=EDGES.map(e=>e.map(x=>id.indexOf(x)))
+  const far=k=>L.reduce((s,e)=>e.includes(k)?s+Math.hypot(...at[e[0]].map((v,j)=>v-at[e[1]][j])):s,0)
+  for(let go=true,k=0;go&&k<40;k++){go=false;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const was=far(i)+far(j);[at[i],at[j]]=[at[j],at[i]];if(far(i)+far(j)<was-1e-6)go=true;else[at[i],at[j]]=[at[j],at[i]]}}
+  return at})()
 function drawMap(){
   cancelAnimationFrame(raf);$('.story')?.remove()
   const W=map.clientWidth;if(!W)return
@@ -44,26 +49,39 @@ function drawMap(){
   const tight=narrow||H<560||W<700,fs=tight?14:16,gap=Math.min(30,Math.max(20,H/(narrow?19:15)))
   map.classList.toggle('tight',tight)
   const cx=document.createElement('canvas').getContext('2d');cx.font=fs+'px Outfit,"Century Gothic",system-ui,sans-serif'
-  const N=NODES.map(([id,x,y,t],i)=>{const w=cx.measureText(id).width+20;return narrow?{id,t,w,x:8+y/100*(W-w-16),y:16+x/100*(H-40),i}:{id,t,w,x:10+x/100*(W-120),y:20+y/100*(H-44),i}})
+  const N=NODES.map(([id,,,t],i)=>({id,t,i,w:cx.measureText(id).width+20,p:BALL[i]}))
+  const R=Math.min((W-(narrow?74:150))/2,H/2-10),RX=narrow?R:Math.max(R,Math.min((W-150)/2,R*1.38)),CX=W/2-(narrow?14:34),CY=H/2-4
   const by=Object.fromEntries(N.map(n=>[n.id,n]))
-  for(let k=0;k<400;k++){for(const a of N){for(const b of N)if(a.i<b.i){const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)+12,oy=gap-Math.abs(a.y-b.y);if(ox>0&&oy>0){if(ox<oy*1.5){const s=(a.x<b.x?-1:1)*ox/4;a.x+=s;b.x-=s}else{const s=(a.y<=b.y?-1:1)*oy/4;a.y+=s;b.y-=s}}}a.x=Math.max(8,Math.min(W-a.w,a.x));a.y=Math.max(14,Math.min(H-14,a.y))}}
   map.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}">${EDGES.map(()=>'<line/>').join('')}${N.map(n=>`<g class="nd" tabindex="0" role="button" aria-label="${n.id}"><rect x="-10" y="-15" width="${n.w+12}" height="30" fill="transparent"/><circle r="5"/><text x="13" y="5.5">${n.id}</text></g>`).join('')}</svg>`
   const gs=$$('.nd',map),ls=$$('line',map)
-  N.forEach((n,i)=>{n.g=gs[i];n.dx=n.dy=n.vx=n.vy=0})
-  let t=0,last=0,hov=null,drag=null
-  const lit=id=>{hov=id;const s=id?new Set([id,...near(id)]):null;map.classList.toggle('busy',!!id);N.forEach(n=>{n.g.classList.toggle('lit',!!s&&s.has(n.id));n.g.classList.toggle('cur',n.id===id)});EDGES.forEach((e,i)=>{const o=!!id&&e.includes(id);ls[i].classList.toggle('lit',o)});say.innerHTML=id?`<b>${id}</b><br>${by[id].t}`:REST}
-  const place=()=>{for(const n of N){n.px=n.x+n.dx+(still?0:Math.sin(t*.6+n.i*1.7)*3);n.py=n.y+n.dy+(still?0:Math.cos(t*.5+n.i*2.3)*3);n.g.setAttribute('transform',`translate(${n.px.toFixed(1)} ${n.py.toFixed(1)})`)}
-    EDGES.forEach((e,i)=>{const a=by[e[0]],b=by[e[1]],l=ls[i];l.setAttribute('x1',a.px);l.setAttribute('y1',a.py);l.setAttribute('x2',b.px);l.setAttribute('y2',b.py)})}
-  const step=ts=>{const d=Math.min(.05,(ts-last)/1000||0);last=ts;t+=d;for(const n of N)if(n!==drag){n.vx=(n.vx-n.dx*.09)*.84;n.vy=(n.vy-n.dy*.09)*.84;n.dx+=n.vx;n.dy+=n.vy}place();raf=requestAnimationFrame(step)}
+  N.forEach((n,i)=>{n.g=gs[i];n.c=$('circle',n.g);n.tx=$('text',n.g)})
+  let last=0,hov=null,drag=null,moved=0,vy=0,speed=still?0:.16,face=null
+  const lit=id=>{hov=id;const s=id?new Set([id,...near(id)]):null;map.classList.toggle('busy',!!id);N.forEach(n=>{n.g.classList.toggle('lit',!!s&&s.has(n.id));n.g.classList.toggle('cur',n.id===id)});EDGES.forEach((e,i)=>{const o=!!id&&e.includes(id);ls[i].classList.toggle('lit',o)});say.innerHTML=id?`<b>${id}</b><br>${by[id].t}`:REST;place()}
+  // near side is big and bright, far side is small and faint
+  const place=()=>{const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch)
+    for(const n of N){const[x,y,z]=n.p,u=x*a+z*b,w=z*a-x*b,v=y*c-w*d,f=y*d+w*c,k=1/(1-f*.15),on=n.g.classList.contains('lit'),near=(f+1)/2
+      n.z=f;n.px=CX+u*RX*k;n.py=CY+v*R*k;n.a=on?1:.12+.88*near**1.5
+      n.g.setAttribute('transform',`translate(${n.px.toFixed(1)} ${n.py.toFixed(1)}) scale(${(on?1.08:.88+.2*near).toFixed(3)})`);n.g.style.pointerEvents=f<-.15&&!on?'none':''
+      n.c.setAttribute('fill-opacity',n.a.toFixed(2));n.tx.setAttribute('fill-opacity',on?1:Math.max(0,Math.min(1,(f+.35)*1.3)).toFixed(2))
+      const l=n.px+n.w>W-(n.left?26:0);if(l!==n.left){n.left=l;n.tx.setAttribute('x',l?-13:13);n.tx.setAttribute('text-anchor',l?'end':'start');$('rect',n.g).setAttribute('x',l?-n.w-2:-10)}}
+    EDGES.forEach((e,i)=>{const a=by[e[0]],b=by[e[1]],l=ls[i];l.setAttribute('x1',a.px);l.setAttribute('y1',a.py);l.setAttribute('x2',b.px);l.setAttribute('y2',b.py);l.setAttribute('stroke-opacity',l.classList.contains('lit')?1:((a.a+b.a)/2).toFixed(2))})}
+  // turns by itself, stops while you read one, and keeps rolling a little after a drag
+  const step=ts=>{const d=Math.min(.05,(ts-last)/1000||0);last=ts
+    if(!drag){if(hov)speed=vy=0;else speed+=(.16-speed)*Math.min(1,d*2);if(face){const e=Math.atan2(Math.sin(face[0]-yaw),Math.cos(face[0]-yaw));yaw+=e*Math.min(1,d*6);pitch+=(face[1]-pitch)*Math.min(1,d*6)}else{yaw+=(speed+vy)*d;vy*=Math.exp(-2.2*d)}}
+    place();raf=requestAnimationFrame(step)}
   const story=n=>{$('.story')?.remove();const s=document.createElement('div');s.className='story';const u=USED[n.id]||[];s.innerHTML=`<button aria-label="Close">×</button><h3>${n.id}</h3><p>${n.t}</p>${u.length?`<div>${u.map(k=>`<a href="${WHERE[k]}" target="_blank" rel="noopener">${k}</a>`).join('')}</div>`:''}`;map.append(s);s.style.left=Math.max(0,Math.min(W-s.offsetWidth,n.px-20))+'px';s.style.top=Math.max(0,Math.min(H-s.offsetHeight,n.py+20))+'px';$('button',s).onclick=()=>{s.remove();lit(null)}}
-  N.forEach(n=>{const g=n.g;let moved=0,sx,sy,ox,oy
+  N.forEach(n=>{const g=n.g
     g.onpointerenter=e=>{if(!drag&&e.pointerType==='mouse')lit(n.id)};g.onpointerleave=e=>{if(!drag&&e.pointerType==='mouse'&&!$('.story'))lit(null)}
-    g.onfocus=()=>g.matches(':focus-visible')&&lit(n.id);g.onblur=()=>!$('.story')&&lit(null)
-    g.onpointerdown=e=>{moved=0;if(e.pointerType!=='mouse')return;drag=n;g.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;ox=n.dx;oy=n.dy;n.vx=n.vy=0}
-    g.onpointermove=e=>{if(drag!==n)return;n.dx=ox+e.clientX-sx;n.dy=oy+e.clientY-sy;moved=Math.max(moved,Math.hypot(e.clientX-sx,e.clientY-sy));if(still)place()}
-    g.onpointerup=g.onpointercancel=()=>{drag=null;if(still){n.dx=n.dy=0;place()}}
+    g.onfocus=()=>{if(!g.matches(':focus-visible'))return;face=[Math.atan2(-n.p[0],n.p[2]),Math.asin(n.p[1])];if(still){[yaw,pitch]=face;face=null}lit(n.id)};g.onblur=()=>{face=null;if(!$('.story'))lit(null)}
     g.onclick=()=>{if(moved<5){lit(n.id);story(n)}};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();lit(n.id);story(n)}}})
-  $('svg',map).onclick=e=>{if(!e.target.closest('.nd')){$('.story')?.remove();lit(null)}}
+  // drag anywhere on it to spin
+  const ball=$('svg',map);ball.style.cursor='grab'
+  ball.onpointerdown=e=>{moved=0;vy=0;face=null;drag={x:e.clientX,y:e.clientY,t:e.timeStamp}}
+  ball.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,dt=Math.max(8,e.timeStamp-drag.t)/1000;if(!e.buttons){drag=null;return}
+    if(moved<5&&moved+Math.hypot(dx,dy)>=5){ball.setPointerCapture(e.pointerId);ball.style.cursor='grabbing';$('.story')?.remove();lit(null)}
+    moved+=Math.hypot(dx,dy);const q=dx/RX;yaw+=q;pitch=Math.max(-1.2,Math.min(1.2,pitch-dy/R));vy=Math.max(-5,Math.min(5,vy*.6+q/dt*.4));drag={x:e.clientX,y:e.clientY,t:e.timeStamp};if(still)place()}
+  ball.onpointerup=ball.onpointercancel=e=>{if(drag&&e.timeStamp-drag.t>90)vy=0;drag=null;ball.style.cursor='grab'}
+  ball.onclick=e=>{if(moved<5&&!e.target.closest('.nd')){$('.story')?.remove();lit(null)}}
   lit(null);place()
   G={step,go(){cancelAnimationFrame(raf);if(!still)raf=requestAnimationFrame(step)}};G.go()
 }
