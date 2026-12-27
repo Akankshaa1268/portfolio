@@ -157,7 +157,7 @@ async function hear(s){
 clip.a.onended=()=>clip.on&&hush();clip.a.ontimeupdate=()=>clip.on&&tickBar()
 function drawRadio(){
   const p=$('.player');if(!p.clientWidth)return
-  const n=songs.find(s=>s.now);$('#live').classList.toggle('on',!!n);text($('#live span'),n?"playing now":'not playing right now')
+  const n=songs.find(s=>s.now);$('#live').classList.toggle('on',!!n);text($('#s-radio h2'),n?'currently listening to.':'last listened to.');text($('#live span'),n?"playing now":'not playing right now')
   p.innerHTML=`<div class="dial"><div class="track" tabindex="0" aria-label="Recently played, use arrow keys">${songs.map(()=>'<button tabindex="-1"><img alt="" draggable="false"></button>').join('')}</div><div class="ticks"></div><div class="needle"></div></div><div class="now"><strong><span></span><small></small></strong><div class="slot"></div></div>${sample?'<p class="tag">sample songs with my own photos as covers, until spotify is connected.</p>':''}`
   const tr=$('.track',p),bs=$$('.track button',p),tk=$('.ticks',p),S=bs[0].offsetWidth,L=songs.length-1
   bs.forEach((b,i)=>{const s=songs[i];b.setAttribute('aria-label',s.title);b.firstChild.src=pic(s.cover)})
